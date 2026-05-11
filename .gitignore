@@ -1,0 +1,27 @@
+# ===== SENSITIVE FILES — never commit =====
+.env
+
+# ===== UPLOADED FILES =====
+uploads/
+
+# ===== BUILD =====
+target/
+*.jar
+*.war
+*.class
+
+# ===== LOGS =====
+logs/
+*.log
+
+# ===== IDE =====
+.idea/
+*.iml
+.vscode/
+
+# ===== MAVEN =====
+.mvn/wrapper/maven-wrapper.jar
+
+# ===== OS =====
+.DS_Store
+Thumbs.db

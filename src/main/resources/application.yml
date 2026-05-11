@@ -1,0 +1,63 @@
+spring:
+  application:
+    name: card-api
+
+  # ===== JPA =====
+  jpa:
+    hibernate:
+      ddl-auto: validate        # Flyway manages schema — never let Hibernate create tables
+    show-sql: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.MySQLDialect
+        format_sql: true
+
+  # ===== FLYWAY =====
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: true
+
+  # ===== MULTIPART =====
+  servlet:
+    multipart:
+      enabled: true
+      max-file-size: 50MB
+      max-request-size: 50MB
+
+# ===== SERVER =====
+server:
+  port: 8080
+  error:
+    include-message: always
+    include-binding-errors: always
+
+# ===== KAFKA TOPICS =====
+kafka:
+  topics:
+    card-batch: card-batch-processing
+
+# ===== SPRINGDOC / SWAGGER =====
+springdoc:
+  api-docs:
+    path: /api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    display-request-duration: true
+    tags-sorter: alpha
+
+# ===== LOGGING =====
+logging:
+  level:
+    root: INFO
+    com.hyperativa.card: DEBUG
+    org.springframework.security: INFO
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+    file: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+  file:
+    name: logs/card-api.log
+
+file:
+  storage:
+    location: uploads

@@ -1,0 +1,61 @@
+services:
+
+  # ===== MySQL Database =====
+  # Stores users and encrypted card numbers
+  mysql:
+    image: mysql:8.0
+    container_name: card-api-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: carddb
+      MYSQL_USER: carduser
+      MYSQL_PASSWORD: cardpass
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - card-network
+
+  # ===== Zookeeper =====
+  # Required by Kafka for cluster coordination
+  zookeeper:
+    image: confluentinc/cp-zookeeper:7.6.0
+    container_name: card-api-zookeeper
+    environment:
+      ZOOKEEPER_CLIENT_PORT: 2181
+      ZOOKEEPER_TICK_TIME: 2000
+    networks:
+      - card-network
+
+  # ===== Kafka =====
+  # Async processing for TXT file uploads
+  # When a large file is uploaded, we publish events to Kafka
+  # so cards are processed asynchronously without blocking the HTTP request
+  kafka:
+    image: confluentinc/cp-kafka:7.6.0
+    container_name: card-api-kafka
+    depends_on:
+      - zookeeper
+    ports:
+      - "9092:9092"
+    environment:
+      KAFKA_BROKER_ID: 1
+      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://localhost:9092
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
+    networks:
+      - card-network
+
+volumes:
+  mysql_data:
+
+networks:
+  card-network:
+    driver: bridge

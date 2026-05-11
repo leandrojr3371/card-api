@@ -1,0 +1,50 @@
+# =====================================================
+# LOCAL DEVELOPMENT PROFILE
+# This file is in .gitignore — never commit secrets!
+# Run with: mvn spring-boot:run -Dspring.profiles.active=local
+# =====================================================
+
+spring:
+  # ===== DATABASE =====
+  datasource:
+    url: jdbc:mysql://localhost:3306/carddb?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true
+    username: carduser
+    password: cardpass
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+  # ===== JPA =====
+  jpa:
+    show-sql: true  # Show SQL in local — helpful for debugging
+
+  # ===== KAFKA =====
+  kafka:
+    bootstrap-servers: localhost:9092
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      acks: all
+      retries: 3
+    consumer:
+      group-id: card-api-group
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      max-poll-records: 10
+
+# ===== JWT — local secrets (never use in production) =====
+security:
+  jwt:
+    secret: 3cfa76ef14937c1c0ea519f8fc057a80fcd04a7d405955b5a797d058cf7cbe44
+    expiration: 86400000  # 24 hours
+
+# ===== ENCRYPTION — local key =====
+encryption:
+  aes:
+    secret: 1234567890abcdef1234567890abcdef  # 32 chars = 256-bit
+
+# ===== LOGGING — more verbose locally =====
+logging:
+  level:
+    com.hyperativa.card: DEBUG
+    org.hibernate.SQL: DEBUG
+    org.hibernate.type.descriptor.sql: TRACE
